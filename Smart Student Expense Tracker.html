@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Student Expense Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#e9efea;--surface:#f7faf7;--ink:#12302b;--mute:#5b7069;--line:#c9d6cf;--food:#d9942b;--travel:#2f6db5;--edu:#7b4fb0;--danger:#b3372c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c19;--surface:#162a25;--ink:#e3efe9;--mute:#8fa8a0;--line:#2a443d;--food:#e8a93f;--travel:#6aa3ec;--edu:#a98ae0;--danger:#ee7468}}
+:root[data-theme="dark"]{--bg:#0f1c19;--surface:#162a25;--ink:#e3efe9;--mute:#8fa8a0;--line:#2a443d;--food:#e8a93f;--travel:#6aa3ec;--edu:#a98ae0;--danger:#ee7468}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.5}
+main{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:clamp(2rem,6vw,3.4rem);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 26px;max-width:52ch}
+.total{font-size:clamp(2.6rem,11vw,5.5rem);font-weight:800;letter-spacing:-.04em;line-height:1}
+.bar{display:flex;height:22px;border-radius:11px;overflow:hidden;background:var(--line);margin:14px 0 10px}
+.bar span{display:block;transition:width .4s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:.92rem}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:26px 0}
+.stat{border-top:2px solid var(--ink);padding-top:8px}
+.stat b{display:block;font-size:1.5rem}
+.stat small{color:var(--mute)}
+section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+h2{font-size:1.15rem;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mute);gap:4px;flex:1 1 140px}
+input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+button{cursor:pointer;background:var(--ink);color:var(--surface);border-color:var(--ink);font-weight:600}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button.x{background:transparent;color:var(--danger);border:0;padding:4px 8px}
+:focus-visible{outline:3px solid var(--travel);outline-offset:2px}
+.add{align-self:flex-end;flex:0 0 auto}
+.msg{min-height:1.4em;margin:8px 0 0;color:var(--danger);font-size:.9rem}
+.table{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:420px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:.85rem}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.top td{font-weight:800}
+.empty{color:var(--mute);padding:10px 0}
+.res{margin:10px 0 0;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Smart Student Expense Tracker</h1>
+  <p class="sub">Log what you spend on food, travel and education. See where the money goes.</p>
+
+  <div class="total" id="total">₹0</div>
+  <div class="bar" id="bar" aria-hidden="true"></div>
+  <div class="legend" id="legend"></div>
+
+  <div class="stats">
+    <div class="stat"><b id="cnt">0</b><small>expenses logged</small></div>
+    <div class="stat"><b id="avg">₹0</b><small>average expense</small></div>
+    <div class="stat"><b id="max">–</b><small>highest expense</small></div>
+  </div>
+
+  <section>
+    <h2>Add an expense</h2>
+    <div class="row">
+      <label>Amount (₹)<input id="amt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="150"></label>
+      <label>Category<select id="cat"><option value="1">Food</option><option value="2">Travel</option><option value="3">Education</option></select></label>
+      <label>Note (optional)<input id="note" type="text" maxlength="40" placeholder="Canteen lunch"></label>
+      <button class="add" id="addBtn">Add expense</button>
+    </div>
+    <p class="msg" id="msg" role="alert"></p>
+  </section>
+
+  <section>
+    <h2>All expenses</h2>
+    <div class="table" id="list"></div>
+    <p><button class="ghost" id="clearBtn">Clear all</button></p>
+  </section>
+
+  <section>
+    <h2>Factorial utility (recursion)</h2>
+    <div class="row">
+      <label>Number (0–12)<input id="fn" type="number" min="0" max="12" step="1" placeholder="5"></label>
+      <button class="add" id="fBtn">Find factorial</button>
+    </div>
+    <p class="res" id="fres"></p>
+  </section>
+</main>
+
+<script>
+var NAMES = {1:"Food",2:"Travel",3:"Education"};
+var COLORS = {1:"var(--food)",2:"var(--travel)",3:"var(--edu)"};
+var items = [];
+try { items = JSON.parse(localStorage.getItem("expenses")||"[]") || []; } catch(e){ items = []; }
+
+function save(){ try { localStorage.setItem("expenses", JSON.stringify(items)); } catch(e){} }
+function money(n){ return "₹" + n.toLocaleString("en-IN",{maximumFractionDigits:2}); }
+function $(id){ return document.getElementById(id); }
+
+function factorial(n){ return n <= 1 ? 1 : n * factorial(n-1); }
+
+function render(){
+  var total = 0, max = -1, maxI = -1, sums = {1:0,2:0,3:0}, i;
+  for(i=0;i<items.length;i++){
+    total += items[i].a; sums[items[i].c] += items[i].a;
+    if(items[i].a > max){ max = items[i].a; maxI = i; }
+  }
+  $("total").textContent = money(total);
+  $("cnt").textContent = items.length;
+  $("avg").textContent = money(items.length ? total/items.length : 0);
+  $("max").textContent = maxI >= 0 ? money(max) + " · " + NAMES[items[maxI].c] : "–";
+
+  var bar = "", leg = "";
+  for(i=1;i<=3;i++){
+    var pct = total ? sums[i]/total*100 : 0;
+    bar += '<span style="width:'+pct+'%;background:'+COLORS[i]+'"></span>';
+    leg += '<span><span class="dot" style="background:'+COLORS[i]+'"></span>'+NAMES[i]+" "+money(sums[i])+"</span>";
+  }
+  $("bar").innerHTML = bar; $("legend").innerHTML = leg;
+
+  if(!items.length){ $("list").innerHTML = '<p class="empty">No expenses yet. Add your first one above.</p>'; return; }
+  var h = "<table><thead><tr><th>No.</th><th>Category</th><th>Note</th><th class='n'>Amount</th><th></th></tr></thead><tbody>";
+  for(i=0;i<items.length;i++){
+    var it = items[i];
+    h += "<tr"+(i===maxI?' class="top"':"")+"><td>"+(i+1)+"</td><td>"+NAMES[it.c]+"</td><td>"+esc(it.n)+"</td><td class='n'>"+money(it.a)+"</td><td><button class='x' data-i='"+i+"' aria-label='Delete expense "+(i+1)+"'>Delete</button></td></tr>";
+  }
+  $("list").innerHTML = h + "</tbody></table>";
+}
+function esc(s){ return String(s||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+
+$("addBtn").onclick = function(){
+  var a = parseFloat($("amt").value), c = parseInt($("cat").value,10);
+  if(isNaN(a) || a <= 0){ $("msg").textContent = "Enter an amount greater than 0."; return; }
+  if(!NAMES[c]){ $("msg").textContent = "Choose a category."; return; }
+  items.push({a:a,c:c,n:$("note").value.trim()});
+  $("msg").textContent = ""; $("amt").value = ""; $("note").value = "";
+  save(); render();
+};
+$("list").onclick = function(e){
+  var i = e.target.getAttribute && e.target.getAttribute("data-i");
+  if(i !== null && i !== undefined){ items.splice(parseInt(i,10),1); save(); render(); }
+};
+$("clearBtn").onclick = function(){ if(items.length && confirm("Delete all expenses?")){ items = []; save(); render(); } };
+$("fBtn").onclick = function(){
+  var n = parseInt($("fn").value,10);
+  $("fres").textContent = (isNaN(n) || n < 0 || n > 12) ? "Enter a whole number from 0 to 12." : n + "! = " + factorial(n);
+};
+render();
+</script>
+</body>
+</html>
